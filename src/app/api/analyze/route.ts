@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { allConfigs } from '@/data/relationships/registry';
 import type { RelationshipTypeId } from '@/data/relationships/types';
+import { CLOUD_ANALYSIS_ENABLED, CLOUD_DISABLED_MESSAGE } from '@/lib/cloud';
 
 /* ─── Types ─── */
 
@@ -21,6 +22,7 @@ interface ErrorPayload {
     | 'chat_too_short'
     | 'chat_too_large'
     | 'missing_key'
+    | 'cloud_disabled'
     | 'invalid_provider'
     | 'rate_limited'
     | 'upstream_error'
@@ -270,6 +272,12 @@ function truncate(chatText: string): string {
 /* ─── Route ─── */
 
 export async function POST(req: NextRequest) {
+  // Cloud analysis is off unless the build opts in (see src/lib/cloud.ts).
+  // Refuse before reading the body, so no chat text is processed at all.
+  if (!CLOUD_ANALYSIS_ENABLED) {
+    return errorResponse(503, { error: CLOUD_DISABLED_MESSAGE, code: 'cloud_disabled' });
+  }
+
   // Rate limit first — cheaper than parsing a large body under abuse
   const ip = clientIp(req);
   const rl = checkRateLimit(ip);
@@ -330,25 +338,20 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Resolve provider + key. Fall back to server env when BYOK is not provided
-  // so self-hosted users with a .env.local still work without touching the UI.
+  // Resolve provider + key. Only the user's own key is used: there is no
+  // server-side key fallback, so a deployment never pays for someone's analysis.
   const provider: Provider = body.provider === 'google' ? 'google' : 'anthropic';
 
-  const serverKey =
-    provider === 'google' ? process.env.GOOGLE_API_KEY : process.env.ANTHROPIC_API_KEY;
-
-  const userKey = typeof body.apiKey === 'string' && body.apiKey.trim().length > 0
+  const apiKey = typeof body.apiKey === 'string' && body.apiKey.trim().length > 0
     ? body.apiKey.trim()
     : null;
-
-  const apiKey = userKey ?? serverKey ?? null;
 
   if (!apiKey) {
     return errorResponse(401, {
       error:
         provider === 'google'
-          ? 'No Gemini API key provided. Paste your key in the UI or set GOOGLE_API_KEY in the server env.'
-          : 'No Anthropic API key provided. Paste your key in the UI or set ANTHROPIC_API_KEY in the server env.',
+          ? 'No Gemini API key provided. Paste your own key in the UI.'
+          : 'No Anthropic API key provided. Paste your own key in the UI.',
       code: 'missing_key',
     });
   }
