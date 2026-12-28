@@ -16,7 +16,9 @@ Analysis is tuned per relationship type — a fight with your mom isn't a fight 
 
 ## Bring your own API key
 
-Paste a Claude or Gemini key into the UI. It's stored in your browser's `localStorage` and sent with each analysis to Orbit's `/api/analyze` route, which forwards it to the provider and never stores or logs it. See [docs/PRIVACY.md](docs/PRIVACY.md).
+> **Paused.** Cloud analysis is off by default while Orbit moves to on-device analysis ([ROADMAP.md](ROADMAP.md)). Builds without `NEXT_PUBLIC_ORBIT_CLOUD_ANALYSIS=on` hide the key panel and send nothing. **Try Demo** still works.
+
+When it is turned on: paste a Claude or Gemini key into the UI. It's stored in your browser's `localStorage` and sent with each analysis to Orbit's `/api/analyze` route, which forwards it to the provider and never stores or logs it. See [docs/PRIVACY.md](docs/PRIVACY.md).
 
 - **Claude (Anthropic)** — best quality, usually a few cents per run
 - **Gemini 2.0 Flash** — free tier, 1M context, 1,500 requests/day
@@ -46,7 +48,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>. Optional `.env.local` (copy `.env.example`) for server-side key fallback. Only use that on a private instance, because public deployments would spend your key for everyone.
+Open <http://localhost:3000>. Optional `.env.local` (copy `.env.example`) turns cloud analysis on with `NEXT_PUBLIC_ORBIT_CLOUD_ANALYSIS=on`. There is no server-side key fallback: each user brings their own key.
 
 ### Checks
 

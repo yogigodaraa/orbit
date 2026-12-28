@@ -6,6 +6,12 @@ have changed it.
 
 ## TL;DR
 
+**Cloud analysis is off by default.** Unless a deployment is built with
+`NEXT_PUBLIC_ORBIT_CLOUD_ANALYSIS=on`, the analyze page hides the API key panel, a chosen
+file is never sent anywhere, and `/api/analyze` answers `503 cloud_disabled` without
+reading the request. The bundled demo runs entirely in the browser. The table below
+describes what happens when cloud analysis is turned on.
+
 | Data | Where it goes | Stored? |
 |---|---|---|
 | Your chat export | Browser → Orbit's `/api/analyze` route → Anthropic **or** Google | Not stored or logged by Orbit. The LLM provider's own retention policy applies. |
@@ -37,12 +43,12 @@ provider-agnostic code path. The trade-off: **you have to trust whoever runs the
 deployment** not to log request bodies. If that isn't acceptable, self-host:
 `npm install && npm run dev` runs everything on your machine.
 
-## Server-side keys (`.env.local`)
+## Server-side keys
 
-If `ANTHROPIC_API_KEY` / `GOOGLE_API_KEY` are set on the server, they are used **whenever a
-request doesn't include its own key**. On a public deployment, that means anyone can run
-analyses on your bill, limited only by the in-memory rate limit. Only set them on a private
-or self-hosted instance.
+There are none. Earlier versions fell back to `ANTHROPIC_API_KEY` / `GOOGLE_API_KEY` from the
+server environment when a request had no key, which let anyone run analyses on the
+deployment's bill. That fallback was removed: a request without the user's own key is refused
+with `401 missing_key`, and the server never reads those variables.
 
 ## What's in this repository
 

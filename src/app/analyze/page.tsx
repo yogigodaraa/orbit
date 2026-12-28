@@ -5,6 +5,7 @@ import DynamicDashboard from '@/components/DynamicDashboard'
 import RelationshipSelector from '@/components/RelationshipSelector'
 import { allConfigs } from '@/data/relationships/registry'
 import type { RelationshipTypeId } from '@/data/relationships/types'
+import { CLOUD_ANALYSIS_ENABLED, CLOUD_DISABLED_MESSAGE } from '@/lib/cloud'
 
 /* ───────────────────── Types ───────────────────── */
 
@@ -129,6 +130,13 @@ export default function AnalyzePage() {
   /* ── File processing ── */
   const processFile = useCallback(async (file: File) => {
     setFileName(file.name)
+
+    // Cloud analysis is off in this build: say so and send nothing.
+    if (!CLOUD_ANALYSIS_ENABLED) {
+      setError({ message: CLOUD_DISABLED_MESSAGE, type: 'validation' })
+      setState('error')
+      return
+    }
 
     // Require an API key up front (or let the user try the demo instead)
     if (!apiKey.trim()) {
@@ -526,7 +534,8 @@ export default function AnalyzePage() {
           </p>
         </div>
 
-        {/* API key panel (bring-your-own-key) */}
+        {/* API key panel (bring-your-own-key), shown only when cloud analysis is on */}
+        {CLOUD_ANALYSIS_ENABLED && (
         <div
           className="w-full rounded-xl px-5 py-4"
           style={{ backgroundColor: '#12141c', border: '1px solid #1e2130' }}
@@ -617,6 +626,7 @@ export default function AnalyzePage() {
             below.
           </p>
         </div>
+        )}
 
         {/* Dropzone */}
         <div

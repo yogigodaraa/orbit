@@ -29,7 +29,8 @@ Start with a small WhatsApp text export. Add Instagram only for formats you can 
 
 ## Phase 1 · Days 1–5 · Prove the numbers
 
-- [ ] **Day 1** — Run the existing app locally with no provider keys. Record the demo and real-file paths using fake text. Disable unsupported cloud options and server-funded calls in the public build. Test a direct request without a key.
+- [x] **Day 1** — Run the existing app locally with no provider keys. Record the demo and real-file paths using fake text. Disable unsupported cloud options and server-funded calls in the public build. Test a direct request without a key.
+  - Done 27 Dec 2026: cloud analysis is off by default, the server-key fallback is gone. Results in [docs/orbit-one/day-01.md](docs/orbit-one/day-01.md).
 - [ ] **Day 2** — Create a 20-message fictional WhatsApp fixture with 12 messages from A, eight from B, a midnight crossing and a multiline message. Write expected results by hand.
 - [ ] **Day 3** — Test iOS and Android date styles, system notices, ambiguous dates and malformed input. Ask for date order when ambiguous. Show a warning for partial parsing.
 - [ ] **Day 4** — Test message shares, active days, reply times and streaks. Document how consecutive messages and overnight gaps count. Hide reply metrics with no observations.
